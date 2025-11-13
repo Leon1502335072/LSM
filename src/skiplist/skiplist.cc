@@ -99,7 +99,7 @@ int SkipList::randomLevel_()
     return level;
 }
 
-void SkipList::put(const std::string &key, const std::string &value, uint64_t id)
+void SkipList::put(const std::string &key, const std::string &value, uint64_t tranc_id)
 {
     std::vector<std::shared_ptr<SkipListNode>> update(max_level_, nullptr);
     auto current = head_;
@@ -115,16 +115,16 @@ void SkipList::put(const std::string &key, const std::string &value, uint64_t id
     // 移到最底层
     current = current->forward[0];
     // 如果节点已存在 更新节点信息即可
-    if(current && current->key == key && current->tranc_id == id)
+    if(current && current->key == key && current->tranc_id == tranc_id)
     {
         size_bytes_ += value.size() - current->value.size();
         current->value = value;
-        current->tranc_id = id;
+        current->tranc_id = tranc_id;
         return;
     }
 
     int new_level = std::max(randomLevel_(), current_level);
-    std::shared_ptr<SkipListNode> new_node = std::make_shared<SkipListNode>(key, value, new_level, id);
+    std::shared_ptr<SkipListNode> new_node = std::make_shared<SkipListNode>(key, value, new_level, tranc_id);
     if(new_level > current_level)
     {
         for (int i = current_level; i < new_level; ++i)

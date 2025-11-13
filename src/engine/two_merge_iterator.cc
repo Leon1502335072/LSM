@@ -28,6 +28,7 @@ bool TwoMergeIterator::choose_it_a()
 
     return (**it_a_).first < (**it_b_).first;
 }
+// 如果it_a，it_b都不是end，且**a，**b的也就是key相等时 ++(*it_b)
 void TwoMergeIterator::skip_it_b()
 {
     if(!it_a_->is_end() && !it_b_->is_end() && (**it_a_).first == (**it_b_).first)

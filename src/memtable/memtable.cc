@@ -159,7 +159,7 @@ void MemTable::frozen_cur_table_()
     current_table_ = std::make_shared<SkipList>();
 }
 
-// 将frozen_tables中的最老的一张表刷到磁盘
+// 将frozen_tables中的最老的也就是list末尾的一个跳表刷到磁盘
 std::shared_ptr<SST> MemTable::flush_last(SSTBuilder &builder, std::string &sst_path,
                                   size_t sst_id, std::shared_ptr<BlockCache> block_cache)
 {
@@ -193,7 +193,7 @@ std::shared_ptr<SST> MemTable::flush_last(SSTBuilder &builder, std::string &sst_
         |block0|hash|block1|hash|num_meta| meta data |hash| bloom |offset1|offset2|max_tid|min_tid|
         -------------------------------------------------------------------------------------------
     */
-    // 构建完整的文件数据块
+    // 构建完整的文件数据块并写入文件
     auto sst = builder.build(sst_id, sst_path , block_cache);
     return sst;
 }

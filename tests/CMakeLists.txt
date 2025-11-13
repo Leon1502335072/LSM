@@ -18,6 +18,7 @@ add_executable(test_blockmeta test_blockmeta.cc)
 add_executable(test_memtable test_memtable.cc) 
 add_executable(test_sst test_sst.cc)
 add_executable(test_lsmengine test_lsmengine.cc)
+add_executable(test_record test_record.cc)
 
 
 target_link_libraries(test_skiplist PRIVATE engine GTest::gtest)
@@ -30,3 +31,4 @@ target_link_libraries(test_blockmeta PRIVATE engine GTest::gtest)
 target_link_libraries(test_memtable PRIVATE engine GTest::gtest)
 target_link_libraries(test_sst PRIVATE engine GTest::gtest)
 target_link_libraries(test_lsmengine PRIVATE engine GTest::gtest)
+target_link_libraries(test_record PRIVATE engine GTest::gtest)

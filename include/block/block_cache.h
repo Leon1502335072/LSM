@@ -1,5 +1,4 @@
 #pragma once
-
 #include "block/block_iterator.h"
 
 #include <cstddef>

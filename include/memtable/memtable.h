@@ -13,6 +13,7 @@
 
 class MemTable
 {
+    friend class TranContext;
 public:
     MemTable();
     ~MemTable();

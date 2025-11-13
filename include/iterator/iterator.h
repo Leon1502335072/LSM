@@ -54,6 +54,8 @@ bool operator==(const SearchItem &lhs, const SearchItem &rhs);
 
 class HeapIterator : public BaseIterator
 {
+    friend class SstIterator;
+
 public:
     using value_type = std::pair<std::string, std::string>;
     using pointer = value_type *;

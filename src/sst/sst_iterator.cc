@@ -215,10 +215,6 @@ uint64_t SstIterator::get_sst_id() const
     return 0;
 }
 
-// static std::pair<HeapIterator, HeapIterator>
-// merge_sst_iterator(std::vector<SstIterator> iter_vec, uint64_t tranc_id);
-
-
 void SstIterator::update_current() const
 {
     if(!cache_value_ && block_iter_ && !block_iter_->is_end())
@@ -235,4 +231,27 @@ void SstIterator::set_block_idx(size_t new_block_idx)
 void SstIterator::set_block_iter(std::shared_ptr<BlockIterator> new_block_iter)
 {
     block_iter_ = new_block_iter;
+}
+
+std::pair<HeapIterator, HeapIterator>
+SstIterator::merge_sst_iterator(std::vector<SstIterator> iter_vec, 
+                                                uint64_t tranc_id)
+{
+    if(iter_vec.empty())
+    {
+        return std::make_pair(HeapIterator{}, HeapIterator{});
+    }
+
+    HeapIterator iter_begin;
+    for(auto &it : iter_vec)
+    {
+        while(it.is_valid() && !it.is_end())
+        {
+            iter_begin.items_.emplace(it->first, it->second, 
+                        -it.get_sst_id(), 0, it.get_tranc_id());
+            ++it;
+        }
+    }
+
+    return std::make_pair(iter_begin, HeapIterator{});
 }

@@ -364,8 +364,8 @@ bool Block::is_same_key(size_t index, const std::string &target_key) const
     return get_key_at(offsets_[index]) == target_key;
 }
 
-std::optional<
-std::pair<std::shared_ptr<BlockIterator>, std::shared_ptr<BlockIterator>>>
+std::optional<std::pair
+<std::shared_ptr<BlockIterator>, std::shared_ptr<BlockIterator>>>
 Block::get_monotony_predicate(uint64_t tranc_id,
                 std::function<int(const std::string &)> predicate)
 {

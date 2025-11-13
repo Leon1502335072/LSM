@@ -4,7 +4,7 @@
 #include "sst/sst.h"
 #include "consts.h"
 
-//------------------------------SST------------------------------------
+//**************************************** SST *******************************************
 
 std::shared_ptr<SST> SST::open(size_t sst_id, FileObj file,
                                std::shared_ptr<BlockCache> cache)
@@ -216,7 +216,7 @@ SstIterator SST::end(uint64_t tranc_id)
     return temp_sst_iter;
 }
 
-//------------------------------SSTBuilder------------------------------------
+//******************************* SSTBuilder ************************************
 
 SSTBuilder::SSTBuilder(size_t block_size, bool with_bloom)
             : block_size_(block_size), block_(block_size)
@@ -233,6 +233,7 @@ SSTBuilder::SSTBuilder(size_t block_size, bool with_bloom)
     first_key_.clear();
     last_key_.clear();
 }
+
 void SSTBuilder::add(const std::string& key, const std::string& value, uint64_t tranc_id)
 {
     if(first_key_.empty())
@@ -263,6 +264,11 @@ void SSTBuilder::add(const std::string& key, const std::string& value, uint64_t 
     last_key_ = key;
 }
 
+size_t SSTBuilder::estimated_size() const
+{
+    return data_.size();
+}
+
 void SSTBuilder::finish_block()
 {
     auto old_block = std::move(this->block_);
@@ -289,12 +295,11 @@ void SSTBuilder::finish_block()
 std::shared_ptr<SST> SSTBuilder::build(size_t sst_id, const std::string &path,
                                                 std::shared_ptr<BlockCache> block_cache)
 {
-    /*                           /------meta section-----\
-        -------------------------------------------------------------------------------------------
-        |block0|hash|block1|hash|num_meta| meta data |hash| bloom |offset1|offset2|max_tid|min_tid|
-        -------------------------------------------------------------------------------------------
-    */
-
+/*                           /------meta section-----\
+    -------------------------------------------------------------------------------------------
+    |block0|hash|block1|hash|num_meta| meta data |hash| bloom |offset1|offset2|max_tid|min_tid|
+    -------------------------------------------------------------------------------------------
+*/
     if(!block_.is_empty())
     {
         finish_block();

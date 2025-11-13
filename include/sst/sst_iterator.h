@@ -55,11 +55,8 @@ public:
 
     uint64_t get_sst_id() const;
 
-
-    // TODO
-    // static std::pair<HeapIterator, HeapIterator>
-    // merge_sst_iterator(std::vector<SstIterator> iter_vec, uint64_t tranc_id);
-
+    static std::pair<HeapIterator, HeapIterator>
+    merge_sst_iterator(std::vector<SstIterator> iter_vec, uint64_t tranc_id);
 
 private:
     void update_current() const;
