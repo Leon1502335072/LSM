@@ -210,7 +210,7 @@ SstIterator SST::end(uint64_t tranc_id)
 {
     auto temp_sst_iter = SstIterator(shared_from_this(), tranc_id);
     temp_sst_iter.sst_ = nullptr;
-    temp_sst_iter.block_iter_ = nullptr;
+    temp_sst_iter.block_iter_ptr_ = nullptr;
     temp_sst_iter.block_idx_ = -1;
     temp_sst_iter.cache_value_ = std::nullopt;
     return temp_sst_iter;
@@ -241,7 +241,7 @@ void SSTBuilder::add(const std::string& key, const std::string& value, uint64_t 
         first_key_ = key;
     }
 
-    // 在 布隆过滤器 中添加key
+    // 在布隆过滤器中添加key
     if (bloom_filter_ != nullptr) 
     {
         bloom_filter_->add(key);
@@ -356,7 +356,7 @@ std::shared_ptr<SST> SSTBuilder::build(size_t sst_id, const std::string &path,
     sst_ptr->sst_id_ = sst_id;
     sst_ptr->file_ = std::move(file);
     sst_ptr->first_key_ = meta_entries_.front().first_key_;
-    sst_ptr-> last_key_ = meta_entries_.back().last_key_;
+    sst_ptr->last_key_ = meta_entries_.back().last_key_;
     sst_ptr->meta_entries_ = std::move(meta_entries_);
     sst_ptr->bloom_filter_ = this->bloom_filter_;
     sst_ptr->bloom_offset_ = bloom_offset;

@@ -7,6 +7,35 @@
 // |record_len|tranc_id|op_type|key_len|key|value_len|value|
 // ---------------------------------------------------------
 
+bool Record::operator==(const Record &other) const
+{
+    if(tranc_id_ != other.tranc_id_ || op_type_ != other.op_type_) 
+    {
+        return false;
+    }
+
+    // 不需要key和value的record
+    if((op_type_ == OperationType::kCreate &&  other.op_type_ == OperationType::kCreate) ||
+       (op_type_ == OperationType::kCommit &&  other.op_type_ == OperationType::kCommit) ||
+       (op_type_ == OperationType::kRollback &&  other.op_type_ == OperationType::kRollback))    
+    {
+        return true;
+    }
+    // 需要 key 比较的情况
+    if (op_type_ == OperationType::kDelete) 
+    {
+        return key_ == other.key_;
+    }
+
+    // 需要 key 和 value 比较的情况
+    return key_ == other.key_ && value_ == other.value_;
+}
+
+bool Record::operator!=(const Record &other) const
+{
+    return !(*this == other);
+}
+
 Record Record::createRecord(uint64_t tranc_id)
 {
     Record record;

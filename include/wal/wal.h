@@ -33,7 +33,7 @@ private:
     void cleanWalFile();
     void cleanner();
 
-private:
+protected:
     std::string active_log_path_;
     FileObj log_file_;
     size_t file_size_limit_;

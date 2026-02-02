@@ -10,21 +10,22 @@ StdFile::~StdFile()
     }
 }
 
-bool StdFile::open(const std::string &file_name, bool create)
+bool StdFile::open(const std::string &filename, bool create)
 {
-    file_name_ = file_name;
+    file_name_ = filename;
     if(create)
     {
         // create and open
-        file_.open(file_name_, std::ios::in | std::ios::out |
+        file_.open(filename, std::ios::in | std::ios::out |
                                    std::ios::binary | std::ios::trunc);
     }
     else
     {
         // open
-        file_.open(file_name_, std::ios::in | std::ios::out | std::ios::binary);
+        file_.open(filename, std::ios::in | std::ios::out 
+                                                | std::ios::binary);
     }
-
+    bool arg = file_.is_open();
     return file_.is_open();
 }
 

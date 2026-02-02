@@ -16,7 +16,7 @@ public:
     Block() = default;
     Block(size_t capacity);
 
-    size_t cur_size() const;    // capacity
+    size_t cur_size() const;    // 当前block所有的字节数
     size_t size() const;        // number of key-value
     bool is_empty() const;
 
@@ -26,6 +26,7 @@ public:
     std::string get_first_key() const;
     std::optional<std::string> get_value_binary(const std::string& key, uint64_t tranc_id);
 
+    // 将数组加入到block内部的data_数组 和 offsets_数组中（注意：只是添加，还没encode）
     bool add_entry(const std::string &key, const std::string &value,
                                 uint64_t tranc_id, bool force_write);
     

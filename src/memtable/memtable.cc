@@ -57,8 +57,8 @@ SkipListIterator MemTable::get_(const std::string &key, uint64_t tranc_id)
 
 SkipListIterator MemTable::get(const std::string &key, uint64_t tranc_id)
 {
-    std::shared_lock<std::shared_mutex> locker2(cur_mutex_);
-    std::shared_lock<std::shared_mutex> locker1(frozen_mutex_);
+    std::shared_lock<std::shared_mutex> locker1(cur_mutex_);
+    std::shared_lock<std::shared_mutex> locker2(frozen_mutex_);
     
     return get_(key, tranc_id);
 }
@@ -245,6 +245,7 @@ MemTable::iters_monotony_predicate(uint64_t tranc_id,
     std::shared_lock<std::shared_mutex> locker2(frozen_mutex_);
 
     std::vector<SearchItem> items_vec;
+    // 在cur_table中找到符合谓词条件的放到items_vec中
     auto cur_result = current_table_->iters_monotony_predicate(predicate);
     if(cur_result.has_value())
     {
@@ -260,7 +261,7 @@ MemTable::iters_monotony_predicate(uint64_t tranc_id,
 
         }
     }
-
+    // 在frozen的集合中找到符合谓词条件的放到items_vec中
     int table_idx = 1;
     for (auto ft = frozen_tables_.begin(); ft != frozen_tables_.end(); ++ft) 
     {
@@ -286,7 +287,7 @@ MemTable::iters_monotony_predicate(uint64_t tranc_id,
     {
         return std::nullopt;
     }
-
+    // 用 items_vec创建 HeapIterator 并返回
     return std::make_pair(HeapIterator(items_vec, tranc_id), HeapIterator{});
 
 }

@@ -14,6 +14,7 @@ class Block;
 class BlockIterator : public BaseIterator
 {
 public:
+    // value_type = pair<key, value>
     using value_type = std::pair<std::string, std::string>;
     using pointer = value_type *;
 
@@ -38,7 +39,8 @@ private:
 
 private:
     std::shared_ptr<Block> block;
-    size_t current_index;
+    // 存的是block中offsets_的下标
+    size_t current_index; 
     mutable std::optional<value_type> cache_value;
     uint64_t tranc_id;
 };

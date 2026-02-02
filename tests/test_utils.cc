@@ -145,6 +145,8 @@ TEST_F(FileTest, MoveSemantics)
     EXPECT_EQ(read_data, data);
 }
 
+int g_a = 10;
+
 int main(int argc, char **argv) 
 {
     testing::InitGoogleTest(&argc, argv);

@@ -25,6 +25,9 @@ public:
     std::vector<uint8_t> encode() const;
     static std::vector<Record> decode(const std::vector<uint8_t> &data);
 
+    bool operator==(const Record &other) const;
+    bool operator!=(const Record &other) const;
+
 public:
     uint64_t tranc_id_;
     OperationType op_type_;

@@ -68,7 +68,7 @@ void SstIterator::seek(const std::string &key)
     if(!sst_)
     {
         LOG_ERROR("sst_ is null\n");
-        block_iter_ = nullptr;
+        block_iter_ptr_ = nullptr;
         return;
     }
     
@@ -78,7 +78,7 @@ void SstIterator::seek(const std::string &key)
         if(block_idx_ == -1 || block_idx_ >= sst_->num_blocks())
         {
             LOG_ERROR("this sst is no key\n");
-            block_iter_ = nullptr;
+            block_iter_ptr_ = nullptr;
             block_idx_ = sst_->num_blocks();
             return;
         }
@@ -86,23 +86,23 @@ void SstIterator::seek(const std::string &key)
         if(!block)
         {   
             LOG_ERROR("failed to get block\n");
-            block_iter_ = nullptr;
+            block_iter_ptr_ = nullptr;
             block_idx_ = sst_->num_blocks();
             return;
         }
 
-        block_iter_ = std::make_shared<BlockIterator>(block, key, max_tranc_id_);
-        if(block_iter_->is_end())
+        block_iter_ptr_ = std::make_shared<BlockIterator>(block, key, max_tranc_id_);
+        if(block_iter_ptr_->is_end())
         {
             LOG_ERROR("this block is no key\n");
-            block_iter_ = nullptr;
+            block_iter_ptr_ = nullptr;
             block_idx_ = sst_->num_blocks();
             return;
         }
     }
     catch(const std::exception& e)
     {
-        block_iter_ = nullptr;
+        block_iter_ptr_ = nullptr;
         return;
     }
 }
@@ -115,28 +115,28 @@ SstIterator::pointer SstIterator::operator->()
 
 BaseIterator &SstIterator::operator++() 
 {
-    if(!block_iter_)
+    if(!block_iter_ptr_)
     {
         LOG_ERROR("Block interator in SstIterator is null\n");
         throw std::runtime_error("Block interator in SstIterator is null");
     }
 
-    // 1 ++block
-    ++(*block_iter_);
+    // 1 ++block_iter 其实操作的还是最底层记录（*block_iter_ptr_解引用 返回的是block_iter 即 ++block_iter）
+    ++(*block_iter_ptr_);
 
     // 2 block iter is end?
-    if(block_iter_->is_end())
+    if(block_iter_ptr_->is_end())
     {
         block_idx_++;
         if(block_idx_ >= 0 || block_idx_ < sst_->num_blocks())
         {
             auto next_block = sst_->read_block(block_idx_);
             BlockIterator new_block_iter(next_block, 0, max_tranc_id_);
-            (*block_iter_) = new_block_iter;
+            (*block_iter_ptr_) = new_block_iter;
         }
         else
         {
-            block_iter_ = nullptr;
+            block_iter_ptr_ = nullptr;
         }
     }
     return *this;
@@ -154,17 +154,17 @@ bool SstIterator::operator==(const BaseIterator &other) const
         return false;
     }
 
-    if (!block_iter_ && !other2.block_iter_)
+    if (!block_iter_ptr_ && !other2.block_iter_ptr_)
     {
         return true;
     }
 
-    if (!block_iter_ && other2.block_iter_) 
+    if (!block_iter_ptr_ && other2.block_iter_ptr_) 
     {
         return false;
     }
 
-    return *block_iter_ == *other2.block_iter_;
+    return *block_iter_ptr_ == *other2.block_iter_ptr_;
 
 }
 
@@ -175,12 +175,12 @@ bool SstIterator::operator!=(const BaseIterator &other) const
 
 SstIterator::value_type SstIterator::operator*() const
 {
-    if(!block_iter_)
+    if(!block_iter_ptr_)
     {
         LOG_ERROR("Block interator in SstIterator is null\n");
         throw std::runtime_error("Block interator in SstIterator is null");
     }
-    return *(*block_iter_);
+    return *(*block_iter_ptr_);
 }
 
 IteratorType SstIterator::get_type() const 
@@ -190,12 +190,12 @@ IteratorType SstIterator::get_type() const
 
 bool SstIterator::is_end() const 
 {
-    return block_iter_ == nullptr && block_idx_ == sst_->num_blocks();
+    return block_iter_ptr_ == nullptr && block_idx_ == sst_->num_blocks();
 }
 
 bool SstIterator::is_valid() const 
 {
-    return block_iter_ && !block_iter_->is_end() 
+    return block_iter_ptr_ && !block_iter_ptr_->is_end() 
                         && block_idx_ < sst_->num_blocks();
 }
 
@@ -217,9 +217,9 @@ uint64_t SstIterator::get_sst_id() const
 
 void SstIterator::update_current() const
 {
-    if(!cache_value_ && block_iter_ && !block_iter_->is_end())
+    if(!cache_value_ && block_iter_ptr_ && !block_iter_ptr_->is_end())
     {
-        cache_value_ = *(*block_iter_);
+        cache_value_ = *(*block_iter_ptr_);
     }
 }
 
@@ -230,7 +230,7 @@ void SstIterator::set_block_idx(size_t new_block_idx)
 
 void SstIterator::set_block_iter(std::shared_ptr<BlockIterator> new_block_iter)
 {
-    block_iter_ = new_block_iter;
+    block_iter_ptr_ = new_block_iter;
 }
 
 std::pair<HeapIterator, HeapIterator>
@@ -242,16 +242,16 @@ SstIterator::merge_sst_iterator(std::vector<SstIterator> iter_vec,
         return std::make_pair(HeapIterator{}, HeapIterator{});
     }
 
-    HeapIterator iter_begin;
+    HeapIterator heap_iter_begin;
     for(auto &it : iter_vec)
     {
         while(it.is_valid() && !it.is_end())
         {
-            iter_begin.items_.emplace(it->first, it->second, 
+            heap_iter_begin.items_.emplace(it->first, it->second, 
                         -it.get_sst_id(), 0, it.get_tranc_id());
             ++it;
         }
     }
 
-    return std::make_pair(iter_begin, HeapIterator{});
+    return std::make_pair(heap_iter_begin, HeapIterator{});
 }

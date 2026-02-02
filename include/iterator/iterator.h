@@ -40,7 +40,7 @@ struct SearchItem
     std::string key;
     std::string value;  
     uint64_t tranc_id; 
-    int idx;            // cur_table的idx = 0，然后frozen中的一次 1 2 3 ...
+    int idx;            // cur_table的idx = 0，然后frozen中的依次是 1 2 3 ...
     int level;          // 在memtable中的表的level都是0
 
     SearchItem() = default;
@@ -57,12 +57,13 @@ class HeapIterator : public BaseIterator
     friend class SstIterator;
 
 public:
+    // value_type = pair<key, int> 
     using value_type = std::pair<std::string, std::string>;
     using pointer = value_type *;
     using reference = value_type &;
 
     HeapIterator() = default;
-    HeapIterator(std::vector<SearchItem> item_vec, uint64_t tranc_id);
+    HeapIterator(const std::vector<SearchItem>& item_vec, uint64_t tranc_id);
     
     bool operator==(const BaseIterator &other) const override;
     bool operator!=(const BaseIterator &other) const override;

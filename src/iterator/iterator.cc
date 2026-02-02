@@ -43,9 +43,9 @@ bool operator == (const SearchItem &lhs, const SearchItem &rhs)
 
 
 
-HeapIterator::HeapIterator(std::vector<SearchItem> item_vec, 
-                    uint64_t tranc_id) : tranc_id_(tranc_id)
-
+HeapIterator::HeapIterator(const std::vector<SearchItem>& item_vec, 
+                            uint64_t tranc_id) 
+                            : tranc_id_(tranc_id)
 {
     for(const auto& item : item_vec)
     {

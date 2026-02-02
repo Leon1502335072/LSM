@@ -3,7 +3,7 @@
 
 
 BlockCache::BlockCache (size_t capa, size_t k) 
-            : capacity_(capa), k_(k) { }
+                    : capacity_(capa), k_(k) { }
 
     
 BlockCache::~BlockCache () { }

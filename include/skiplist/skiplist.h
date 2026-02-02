@@ -109,7 +109,8 @@ public:
     std::optional<std::pair<SkipListIterator, SkipListIterator>>    
     iters_monotony_predicate(std::function<int(const std::string &)> predicate);
 
-    size_t get_size() const { return size_bytes_; } 
+    size_t get_size() const { return size_bytes_; }
+    // 将跳表flush成 vector<tuple<key, value, tranx_id>> 
     std::vector<std::tuple<std::string, std::string, uint64_t>> flush();
     void print_skiplist();
 
@@ -117,10 +118,10 @@ private:
     int randomLevel_();
 
 private:
-    std::shared_ptr<SkipListNode> head_;
-    int max_level_;
-    int current_level;
-    size_t size_bytes_;
+    std::shared_ptr<SkipListNode> head_;            // 跳表头结点
+    int max_level_;                                 // 最大层数
+    int current_level;                              // 当前层数
+    size_t size_bytes_;                             // 存入的总字节数 key value tranc_id的字节数 
     std::random_device rd_;
     std::uniform_int_distribution<> dis_01_;
     std::uniform_int_distribution<> dis_level_;

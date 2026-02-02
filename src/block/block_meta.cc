@@ -5,12 +5,16 @@
 
 
 BlockMeta::BlockMeta() 
-    : offset_(0), first_key_(""), last_key_(""){ }
-BlockMeta::BlockMeta(size_t offset, const std::string &first_key, 
-                                    const std::string &last_key)
-                                    : offset_(offset)
-                                    , first_key_(first_key)
-                                    , last_key_(last_key){ }
+        : offset_(0)
+        , first_key_("")
+        , last_key_(""){ }
+
+BlockMeta::BlockMeta(size_t offset, 
+                    const std::string &first_key, 
+                    const std::string &last_key)
+                    : offset_(offset)
+                    , first_key_(first_key)
+                    , last_key_(last_key) { }
 
 void BlockMeta::encode_meta_to_slice(std::vector<BlockMeta> &meta_entries,
                                 std::vector<uint8_t>& metadata)

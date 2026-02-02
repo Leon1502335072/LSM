@@ -19,7 +19,9 @@ static std::string GetLocalTimeString();
 #define LOG_DEBUG(...) \
     fmt::print("[{}][DEBUG][{}:{}] {}", \
         GetLocalTimeString(), GetFileName(__FILE__), __LINE__, fmt::format(__VA_ARGS__));
-
+#define LOG_WARN(...) \
+    fmt::print("[{}][ERROR][{}:{}] {}", \
+        GetLocalTimeString(), GetFileName(__FILE__), __LINE__, fmt::format(__VA_ARGS__));
 #define LOG_ERROR(...) \
     fmt::print("[{}][ERROR][{}:{}] {}", \
         GetLocalTimeString(), GetFileName(__FILE__), __LINE__, fmt::format(__VA_ARGS__));
@@ -28,6 +30,8 @@ static std::string GetLocalTimeString();
 #define LOG_INFO(...)
 
 #define LOG_DEBUG(...)
+
+#define LOG_WARN(...)
 
 #define LOG_ERROR(...)
 

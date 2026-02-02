@@ -29,7 +29,7 @@ public:
     static std::shared_ptr<SST> open(size_t sst_id, FileObj file,
                             std::shared_ptr<BlockCache> cache);
 
-    // 先找block cache，没有的话再从文件中找
+    // 先找block cache，没有的话再从sst中找，这里的block_idx是meta_entries_数组的索引下标
     std::shared_ptr<Block> read_block(size_t block_idx);
     
 
@@ -37,7 +37,7 @@ public:
 
     SstIterator begin(uint64_t tranc_id);
     SstIterator end(uint64_t tranc_id);
-
+    // 通过key返回所在的block在sst中的位置
     size_t find_block_idx(const std::string &key);
 
     size_t num_blocks() const;
@@ -69,6 +69,7 @@ class SSTBuilder
 {
 public:
     SSTBuilder(size_t block_size, bool with_bloom);
+    // 其实内部是调block->add_entry()函数
     void add(const std::string& key, const std::string& value, uint64_t tranc_id);
     size_t estimated_size() const;
     // 将当前block和一个hash值写入std::vector<uint8_t> data_, 然后清空进行下一个block的编码

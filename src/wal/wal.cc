@@ -99,13 +99,17 @@ void Wal::log(const std::vector<Record> &records, bool force_flush)
         buffer_.push_back(record);
     }
     
-    if (buffer_.size() < buffer_size_ || !force_flush) 
+    if (buffer_.size() < buffer_size_ && !force_flush) 
     {
         return;
     }
 
     // 转移并reset buffer_
     auto prev_buffer = std::move(buffer_);
+    if(prev_buffer.empty())
+    {
+        return;
+    }
     for(const auto& record : prev_buffer)
     {
         auto encoded_data = record.encode();
@@ -126,7 +130,27 @@ void Wal::log(const std::vector<Record> &records, bool force_flush)
 
 void Wal::flush()
 {
-    //  TODO: 后续异步刷盘时使用
+    std::unique_lock<std::mutex> locker(mutex_);
+    auto prev_buffer = std::move(buffer_);
+    if(prev_buffer.empty())
+    {
+        return;
+    }
+    for(const auto& record : prev_buffer)
+    {
+        auto encoded_data = record.encode();
+        log_file_.append(encoded_data);
+    }
+    if(!log_file_.sync())
+    {
+        LOG_ERROR("log_file_.sync() erroe\n");
+        throw std::runtime_error("wal sync error");
+    }
+    auto cur_wal_size = log_file_.size();
+    if(cur_wal_size >= file_size_limit_)
+    {
+        reset_file_();
+    }
 }
 
 void Wal::set_max_finished_tranc_id(uint64_t max_finished_tranc_id)
@@ -147,6 +171,7 @@ void Wal::reset_file_()
     log_file_ = FileObj::open(active_log_path_, true);
 }
 
+// 小于已被刷新的最大事务id的文件会被清除
 void Wal::cleanWalFile()
 {
     std::string dir_path;
@@ -186,7 +211,7 @@ void Wal::cleanWalFile()
 
     // 判断是否可删除
     std::vector<FileObj> del_paths;
-    for (int idx = 0; idx < wal_paths.size(); ++idx)
+    for (int idx = 0; idx < wal_paths.size() - 1; ++idx)
     {
         auto cur_path = wal_paths[idx].second;
         FileObj cur_file = FileObj::open(cur_path, false);
@@ -203,6 +228,7 @@ void Wal::cleanWalFile()
                 has_unfinished = true;
                 break;
             }
+            offset += record_size;
         }
         if (!has_unfinished) 
         {
@@ -213,7 +239,6 @@ void Wal::cleanWalFile()
     {
         del_file.del_file();
     }
-
 }
 
 void Wal::cleanner()

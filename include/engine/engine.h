@@ -35,6 +35,10 @@ public:
     std::optional<std::pair<std::string, uint64_t>> 
     get(const std::string &key, uint64_t tranc_id = 0);
 
+    std::vector<
+        std::pair<std::string, std::optional<std::pair<std::string, uint64_t>>>>
+    get_batch(const std::vector<std::string> &keys, uint64_t tranc_id);
+
     std::optional<std::pair<std::string, uint64_t>>
     sst_get_(const std::string &key, uint64_t tranc_id);
 
@@ -48,9 +52,12 @@ public:
             std::function<int(const std::string &)> predicate);
     
     size_t get_sst_size(const size_t &level);
-private:
-    void flush();
+
+    void flush();    
     void flush_all();
+
+    
+private:
     std::string get_sst_path(size_t sst_id);
 
     void full_compact(size_t src_level);
@@ -86,6 +93,16 @@ public:
 
     std::shared_ptr<TranContext>
     begin_transaction(const IsolationLevel &isolation_level);
+
+    std::shared_ptr<LSMEngine> get_engine() const
+    {
+        return engine_;
+    }
+
+    std::shared_ptr<TranManager> get_tran_manager() const
+    {
+        return tran_manager_;
+    }
 
 private:
     std::shared_ptr<LSMEngine> engine_;

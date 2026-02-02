@@ -34,7 +34,9 @@ private:
     friend class SST;
 
 public:
+    // value_type = pair<key, value>
     using value_type = std::pair<std::string, std::string>;
+    // pointer = pair<key, value>*
     using pointer = value_type *;
 
     SstIterator(std::shared_ptr<SST> sst, uint64_t tranc_id)
@@ -67,7 +69,7 @@ private:
 private:
     std::shared_ptr<SST> sst_;
     size_t block_idx_;
-    std::shared_ptr<BlockIterator> block_iter_;
+    std::shared_ptr<BlockIterator> block_iter_ptr_;
     mutable std::optional<value_type> cache_value_;
     uint64_t max_tranc_id_;
 };

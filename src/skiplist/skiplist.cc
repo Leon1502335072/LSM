@@ -70,7 +70,7 @@ std::string SkipListIterator::get_value() const
     return current->value;
 }
 
-//-------------- end of skiplist iterator ---------------------------
+//************************** end of skiplist iterator ***************************************
 
 SkipList::SkipList (int level) 
                 : max_level_(level)
@@ -412,6 +412,7 @@ SkipListIterator SkipList::begin_preffix(const std::string &prefix)
     }
     return SkipListIterator{current};
 }
+
 SkipListIterator SkipList::end_preffix(const std::string &prefix)
 {
     auto current = head_;

@@ -40,7 +40,7 @@ public:
     HeapIterator end();
 
     void clear();
-    
+    // 在memtable中找到符合谓词条件的记录返回两个迭代器
     std::optional<std::pair<HeapIterator, HeapIterator>>
     iters_monotony_predicate(uint64_t tranc_id,
                            std::function<int(const std::string &)> predicate);

@@ -57,7 +57,6 @@ private:
 
     std::unordered_map<std::pair<int, int>, std::list<CacheItem>::iterator, 
                                          pair_hash, pair_equal> cache_map_;
-
     size_t capacity_;
     size_t k_;
     mutable std::mutex mutex_;

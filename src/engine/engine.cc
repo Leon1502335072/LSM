@@ -176,7 +176,7 @@ void LSMEngine::flush()
     // 2 构建 SST
     SSTBuilder builder(LSM_BLOCK_MEM_SIZE_LIMIT, true);
 
-    // 3 将memtable中最旧的一个table写入sst
+    // 3 将memtable的frozens中的最旧的一个table写入sst
     auto path = get_sst_path(new_sst_id); // test_data/sst_0000
     auto new_sst = memtable_.flush_last(builder, path, new_sst_id, block_cache_);
 
@@ -421,7 +421,7 @@ LSMEngine::lsm_iters_monotony_predicate(uint64_t tranc_id,
     }
 }
 
-//-------------------end of lsm-engine--------------------------
+//********************************** LSM **********************************
 
 LSM::LSM(const std::string& path)
     : engine_(std::make_shared<LSMEngine>(path))

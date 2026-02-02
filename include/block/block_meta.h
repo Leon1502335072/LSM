@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-
+// offset, first_key, last_key
 class BlockMeta
 {
 public:
